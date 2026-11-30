@@ -2,8 +2,10 @@
 
 namespace App\Http\Requests;
 
+use App\Enums\Perfil;
 use App\Models\Funcionario;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class UpdateFuncionarioRequest extends FormRequest
 {
@@ -13,14 +15,14 @@ class UpdateFuncionarioRequest extends FormRequest
     }
 
     /**
-     * @return array<string, array<int, string>|string>
+     * @return array<string, array<int, mixed>|string>
      */
     public function rules(): array
     {
         $funcionario = $this->route('funcionario');
         $funcionarioId = $funcionario instanceof Funcionario ? $funcionario->id : $funcionario;
 
-        return [
+        $rules = [
             'nome' => ['required', 'string', 'max:255'],
             'cpf' => ['required', 'string', 'size:11', 'unique:funcionarios,cpf,'.$funcionarioId],
             'email' => ['required', 'email', 'max:255', 'unique:funcionarios,email,'.$funcionarioId],
@@ -28,6 +30,19 @@ class UpdateFuncionarioRequest extends FormRequest
             'foto_perfil' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:2048'],
             'remover_foto' => ['nullable', 'boolean'],
         ];
+
+        if (auth()->user()->isAdministrador()) {
+            $rules['perfil'] = [
+                'required',
+                Rule::in([
+                    Perfil::Recepcionista->value,
+                    Perfil::Enfermeiro->value,
+                    Perfil::Medico->value,
+                ]),
+            ];
+        }
+
+        return $rules;
     }
 
     /**
@@ -44,6 +59,8 @@ class UpdateFuncionarioRequest extends FormRequest
             'email.email' => 'Insira um e-mail válido.',
             'email.unique' => 'Este e-mail já está cadastrado! Tente outro.',
             'telefone.max' => 'O telefone não pode ter mais que 20 caracteres.',
+            'perfil.required' => 'O perfil do funcionário é obrigatório.',
+            'perfil.in' => 'Selecione um perfil válido.',
             'foto_perfil.image' => 'O arquivo enviado deve ser uma imagem.',
             'foto_perfil.mimes' => 'A foto deve ser do tipo jpeg, png, jpg ou webp.',
             'foto_perfil.max' => 'A foto não pode ter mais que 2 MB.',

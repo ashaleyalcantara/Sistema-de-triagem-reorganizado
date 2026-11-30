@@ -56,6 +56,10 @@ class FuncionarioService
         $funcionario->email = $dados['email'];
         $funcionario->contato = $dados['telefone'] ?? null;
 
+        if (isset($dados['perfil'])) {
+            $funcionario->perfil = $dados['perfil'];
+        }
+
         $funcionario->save();
 
         return $funcionario;

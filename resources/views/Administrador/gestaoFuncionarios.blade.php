@@ -45,13 +45,14 @@
                             </a>
 
                             <form action="{{ route('funcionarios.destroy', $funcionario) }}" method="POST"
-                                onsubmit="return confirm('Tem certeza de que deseja excluir este funcionário?')"
+                                onsubmit="return confirm('Deseja realmente desativar este funcionário?')"
                                 class="inline">
                                 @csrf
                                 @method('DELETE')
                                 <button type="submit"
+                                    title="Desativar funcionário"
                                     class="text-[#E05353] hover:text-[#C94242] transition align-middle">
-                                    <i class="fa-regular fa-trash-can text-lg"></i>
+                                    <i class="fa-solid fa-user-slash text-lg"></i>
                                 </button>
                             </form>
                         </div>

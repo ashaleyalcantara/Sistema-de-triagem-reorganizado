@@ -42,6 +42,10 @@ class FuncionarioController extends Controller
     {
         $this->authorize('edit', $funcionario);
 
+        if (auth()->user()->isAdministrador()) {
+            return view('Administrador.editarFuncionario', compact('funcionario'));
+        }
+
         return view('funcionarios.editar', compact('funcionario'));
     }
 
@@ -49,9 +53,17 @@ class FuncionarioController extends Controller
     {
         $this->authorize('update', $funcionario);
 
+        $administrador = auth()->user()->isAdministrador();
+
         $this->funcionarioService->atualizar($funcionario, $request->validated());
 
-        return redirect()->route('funcionarios.perfil')->with('success', 'Seu perfil foi atualizado com sucesso!');
+        if ($administrador) {
+            return redirect()->route('admin')
+                ->with('sucesso', 'Funcionário atualizado com sucesso!');
+        }
+
+        return redirect()->route('funcionarios.perfil')
+            ->with('success', 'Seu perfil foi atualizado com sucesso!');
     }
 
     public function destroy(Funcionario $funcionario)
@@ -60,6 +72,7 @@ class FuncionarioController extends Controller
 
         $this->funcionarioService->excluir($funcionario);
 
-        return redirect('/gestaoFuncionarios')->with('sucesso', 'Funcionário excluído com sucesso!');
+        return redirect('/gestaoFuncionarios')
+            ->with('sucesso', 'Funcionário desativado com sucesso!');
     }
 }
