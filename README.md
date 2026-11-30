@@ -121,19 +121,19 @@ npm run build
 O vhost do Laragon deve apontar o **DocumentRoot** para a pasta `public` do projeto. A configuração já criada fica em:
 
 ```text
-C:\laragon\etc\apache2\sites-enabled\auto.Sistema-de-Triagem.test.conf
+C:\laragon\etc\apache2\sites-enabled\auto.Sistema-de-Triagem-reorganizado.test.conf
 ```
 
 Com isso, a aplicação fica disponível em:
 
 ```text
-http://Sistema-de-Triagem.test
+http://Sistema-de-Triagem-reorganizado.test
 ```
 
 Se o endereço não resolver, clique em **Menu > Reload** no Laragon para regenerar o vhost e o arquivo `hosts`. Como alternativa, adicione manualmente a entrada abaixo em `C:\Windows\System32\drivers\etc\hosts` (abrindo o editor como administrador):
 
 ```text
-127.0.0.1 Sistema-de-Triagem.test
+127.0.0.1 Sistema-de-Triagem-reorganizado.test
 ```
 
 Também é possível executar a aplicação sem o vhost, usando o servidor embutido do Laravel:
