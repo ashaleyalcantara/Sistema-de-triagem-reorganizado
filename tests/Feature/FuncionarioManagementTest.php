@@ -114,8 +114,9 @@ class FuncionarioManagementTest extends TestCase
                 'nome' => 'Medico Editado',
                 'cpf' => $medico->cpf,
                 'email' => $medico->email,
+                'perfil' => Perfil::Medico->value,
             ])
-            ->assertRedirect(route('funcionarios.perfil'));
+            ->assertRedirect(route('admin'));
 
         $this->assertSame('Medico Editado', $medico->fresh()->nome);
     }
