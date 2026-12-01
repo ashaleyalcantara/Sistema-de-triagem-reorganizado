@@ -137,10 +137,16 @@
                     @enderror
                 </div>
 
-                <button type="submit"
-                    class="w-full bg-[#00b4d8] hover:bg-[#0096b4] text-white text-sm md:text-base font-semibold py-3 rounded-full transition-colors shadow-md shadow-cyan-100 mt-2 active:scale-[0.98]">
-                    Entrar
-                </button>
+                <div class="grid grid-cols-2 gap-3 mt-2">
+                    <button type="submit"
+                        class="w-full bg-[#00b4d8] hover:bg-[#0096b4] text-white text-sm md:text-base font-semibold py-3 rounded-full transition-colors shadow-md shadow-cyan-100 active:scale-[0.98]">
+                        Entrar
+                    </button>
+                    <a href="{{ route('contas.create') }}"
+                        class="w-full border border-[#00b4d8] text-[#00b4d8] hover:bg-cyan-50 text-sm md:text-base font-semibold py-3 rounded-full text-center transition-colors active:scale-[0.98]">
+                        Criar conta
+                    </a>
+                </div>
             </form>
         </div>
     </div>

@@ -5,6 +5,7 @@ use App\Http\Controllers\FuncionarioController;
 use App\Http\Controllers\MedicoController;
 use App\Http\Controllers\PacienteController;
 use App\Http\Controllers\PasswordResetController;
+use App\Http\Controllers\SolicitacaoContaController;
 use App\Http\Controllers\TriagemController;
 use Illuminate\Support\Facades\Route;
 
@@ -22,6 +23,10 @@ Route::get('/redefinir-senha', [PasswordResetController::class, 'showRequestForm
 Route::post('/redefinir-senha', [PasswordResetController::class, 'sendResetLink'])->name('password.email');
 Route::get('/redefinir-senha/{token}', [PasswordResetController::class, 'showResetForm'])->name('password.reset');
 Route::post('/redefinir-senha/salvar', [PasswordResetController::class, 'reset'])->name('password.update');
+
+// Solicitação de criação de conta
+Route::get('/criar-conta', [SolicitacaoContaController::class, 'create'])->name('contas.create');
+Route::post('/criar-conta', [SolicitacaoContaController::class, 'store'])->name('contas.store');
 
 // ==========================================
 // ROTAS PROTEGIDAS
