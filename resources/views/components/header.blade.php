@@ -38,6 +38,10 @@
                 class="{{ request()->routeIs('admin') ? 'text-cyan-600 font-semibold' : 'hover:text-cyan-600 transition' }}">
                 Funcionários
             </a>
+            <a href="{{ route('solicitacoes.index') }}"
+                class="{{ request()->routeIs('solicitacoes.*') ? 'text-cyan-600 font-semibold' : 'hover:text-cyan-600 transition' }}">
+                Solicitações
+            </a>
         @endif
 
         <a href="{{ route('funcionarios.perfil') }}"

@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Funcionario;
 use App\Models\User;
 
 return [
@@ -64,7 +65,7 @@ return [
     'providers' => [
         'users' => [
             'driver' => 'eloquent',
-            'model' => App\Models\Funcionario::class, // Altere de User::class para Funcionario::class
+            'model' => Funcionario::class, // Altere de User::class para Funcionario::class
         ],
     ],
     /*
@@ -90,7 +91,7 @@ return [
         'users' => [
             'provider' => 'users',
             'table' => env('AUTH_PASSWORD_RESET_TOKEN_TABLE', 'password_reset_tokens'),
-            'expire' => 60,
+            'expire' => 10,
             'throttle' => 60,
         ],
     ],

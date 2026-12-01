@@ -4,6 +4,8 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\FuncionarioController;
 use App\Http\Controllers\MedicoController;
 use App\Http\Controllers\PacienteController;
+use App\Http\Controllers\PasswordResetController;
+use App\Http\Controllers\SolicitacaoContaController;
 use App\Http\Controllers\TriagemController;
 use Illuminate\Support\Facades\Route;
 
@@ -15,6 +17,16 @@ Route::get('/', [TriagemController::class, 'painelTV'])->name('painel.chamada');
 
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
 Route::post('/login', [AuthController::class, 'login']);
+
+// Redefinição de senha
+Route::get('/redefinir-senha', [PasswordResetController::class, 'showRequestForm'])->name('password.request');
+Route::post('/redefinir-senha', [PasswordResetController::class, 'sendResetLink'])->name('password.email');
+Route::get('/redefinir-senha/{token}', [PasswordResetController::class, 'showResetForm'])->name('password.reset');
+Route::post('/redefinir-senha/salvar', [PasswordResetController::class, 'reset'])->name('password.update');
+
+// Solicitação de criação de conta
+Route::get('/criar-conta', [SolicitacaoContaController::class, 'create'])->name('contas.create');
+Route::post('/criar-conta', [SolicitacaoContaController::class, 'store'])->name('contas.store');
 
 // ==========================================
 // ROTAS PROTEGIDAS
@@ -33,6 +45,12 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/gestaoFuncionarios', [FuncionarioController::class, 'index'])->name('admin');
         Route::post('/gestaoFuncionarios', [FuncionarioController::class, 'store'])->name('funcionarios.store');
         Route::delete('/funcionarios/{funcionario}', [FuncionarioController::class, 'destroy'])->name('funcionarios.destroy');
+        Route::put('/funcionarios/{id}/reativar', [FuncionarioController::class, 'restore'])->name('funcionarios.restore');
+
+        // Solicitações de criação de conta
+        Route::get('/solicitacoes', [SolicitacaoContaController::class, 'index'])->name('solicitacoes.index');
+        Route::patch('/solicitacoes/{solicitacao}/aprovar', [SolicitacaoContaController::class, 'aprovar'])->name('solicitacoes.aprovar');
+        Route::patch('/solicitacoes/{solicitacao}/recusar', [SolicitacaoContaController::class, 'recusar'])->name('solicitacoes.recusar');
     });
 
     // Recepção de Pacientes

@@ -22,6 +22,11 @@ class FuncionarioPolicy
         return $this->isAdministrador($usuario);
     }
 
+    public function restore(Funcionario $usuario, Funcionario $funcionario): bool
+    {
+        return $this->isAdministrador($usuario);
+    }
+
     public function update(Funcionario $usuario, Funcionario $funcionario): bool
     {
         return $this->isProprioOuAdministrador($usuario, $funcionario);

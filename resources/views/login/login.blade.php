@@ -31,6 +31,13 @@
                 </div>
             </div>
 
+            @if (session('status'))
+                <div class="mb-5 bg-green-50 border border-green-100 text-green-700 text-xs px-3.5 py-3 rounded-xl flex items-start gap-2 font-medium">
+                    <i class="fa-solid fa-circle-check text-sm shrink-0 mt-0.5"></i>
+                    <span>{{ session('status') }}</span>
+                </div>
+            @endif
+
             <form action="{{ route('login') }}" method="POST" class="space-y-5" novalidate>
                 @csrf
 
@@ -105,7 +112,13 @@
                 </div>
 
                 <div class="flex flex-col gap-1">
-                    <label for="password" class="text-xs md:text-sm font-semibold text-gray-700">Senha</label>
+                    <div class="flex items-center justify-between">
+                        <label for="password" class="text-xs md:text-sm font-semibold text-gray-700">Senha</label>
+                        <a href="{{ route('password.request') }}"
+                            class="text-xs font-semibold text-[#00b4d8] hover:text-[#0096b4] transition-colors">
+                            Redefinir senha
+                        </a>
+                    </div>
                     <input type="password" id="password" name="senha" required
                         class="w-full border border-gray-200 rounded-xl px-3.5 py-2.5 md:py-3 text-sm outline-none focus:border-[#00b4d8] focus:ring-1 focus:ring-[#00b4d8] transition-all @error('senha') border-red-400 @enderror">
 
@@ -124,10 +137,16 @@
                     @enderror
                 </div>
 
-                <button type="submit"
-                    class="w-full bg-[#00b4d8] hover:bg-[#0096b4] text-white text-sm md:text-base font-semibold py-3 rounded-full transition-colors shadow-md shadow-cyan-100 mt-2 active:scale-[0.98]">
-                    Entrar
-                </button>
+                <div class="grid grid-cols-2 gap-3 mt-2">
+                    <button type="submit"
+                        class="w-full bg-[#00b4d8] hover:bg-[#0096b4] text-white text-sm md:text-base font-semibold py-3 rounded-full transition-colors shadow-md shadow-cyan-100 active:scale-[0.98]">
+                        Entrar
+                    </button>
+                    <a href="{{ route('contas.create') }}"
+                        class="w-full border border-[#00b4d8] text-[#00b4d8] hover:bg-cyan-50 text-sm md:text-base font-semibold py-3 rounded-full text-center transition-colors active:scale-[0.98]">
+                        Criar conta
+                    </a>
+                </div>
             </form>
         </div>
     </div>

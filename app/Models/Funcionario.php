@@ -3,14 +3,17 @@
 namespace App\Models;
 
 use App\Enums\Perfil;
+use App\Notifications\RedefinicaoSenhaNotification;
+use Illuminate\Auth\Passwords\CanResetPassword;
+use Illuminate\Contracts\Auth\CanResetPassword as CanResetPasswordContract;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
-class Funcionario extends Authenticatable
+class Funcionario extends Authenticatable implements CanResetPasswordContract
 {
-    use HasFactory, Notifiable, SoftDeletes;
+    use CanResetPassword, HasFactory, Notifiable, SoftDeletes;
 
     protected $table = 'funcionarios';
 
@@ -37,6 +40,11 @@ class Funcionario extends Authenticatable
     public function getAuthPassword()
     {
         return $this->senha;
+    }
+
+    public function sendPasswordResetNotification(#[\SensitiveParameter] $token): void
+    {
+        $this->notify(new RedefinicaoSenhaNotification($token));
     }
 
     public function isAdministrador(): bool
