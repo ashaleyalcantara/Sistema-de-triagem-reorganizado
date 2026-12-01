@@ -4,6 +4,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\FuncionarioController;
 use App\Http\Controllers\MedicoController;
 use App\Http\Controllers\PacienteController;
+use App\Http\Controllers\PasswordResetController;
 use App\Http\Controllers\TriagemController;
 use Illuminate\Support\Facades\Route;
 
@@ -15,6 +16,12 @@ Route::get('/', [TriagemController::class, 'painelTV'])->name('painel.chamada');
 
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
 Route::post('/login', [AuthController::class, 'login']);
+
+// Redefinição de senha
+Route::get('/redefinir-senha', [PasswordResetController::class, 'showRequestForm'])->name('password.request');
+Route::post('/redefinir-senha', [PasswordResetController::class, 'sendResetLink'])->name('password.email');
+Route::get('/redefinir-senha/{token}', [PasswordResetController::class, 'showResetForm'])->name('password.reset');
+Route::post('/redefinir-senha/salvar', [PasswordResetController::class, 'reset'])->name('password.update');
 
 // ==========================================
 // ROTAS PROTEGIDAS
