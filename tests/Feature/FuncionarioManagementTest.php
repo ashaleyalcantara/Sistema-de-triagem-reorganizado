@@ -143,4 +143,47 @@ class FuncionarioManagementTest extends TestCase
 
         $this->assertDatabaseHas('funcionarios', ['id' => $alvo->id, 'deleted_at' => null]);
     }
+
+    public function test_pagina_de_gestao_exibe_funcionarios_desativados(): void
+    {
+        $administrador = $this->criarFuncionario(Perfil::Administrador->value);
+        $desativado = $this->criarFuncionario(Perfil::Recepcionista->value, [
+            'nome' => 'Funcionario Desativado',
+        ]);
+        $desativado->delete();
+
+        $this->actingAs($administrador)
+            ->get(route('admin'))
+            ->assertOk()
+            ->assertSee('Funcionários desativados')
+            ->assertSee('Funcionario Desativado')
+            ->assertSee('Reativar funcionário', false);
+    }
+
+    public function test_administrador_reativa_funcionario_desativado(): void
+    {
+        $administrador = $this->criarFuncionario(Perfil::Administrador->value);
+        $desativado = $this->criarFuncionario(Perfil::Recepcionista->value);
+        $desativado->delete();
+
+        $this->actingAs($administrador)
+            ->put(route('funcionarios.restore', $desativado->id))
+            ->assertRedirect(route('admin'))
+            ->assertSessionHas('sucesso');
+
+        $this->assertNotSoftDeleted('funcionarios', ['id' => $desativado->id]);
+    }
+
+    public function test_nao_administrador_nao_reativa_funcionario(): void
+    {
+        $enfermeiro = $this->criarFuncionario(Perfil::Enfermeiro->value);
+        $desativado = $this->criarFuncionario(Perfil::Recepcionista->value);
+        $desativado->delete();
+
+        $this->actingAs($enfermeiro)
+            ->put(route('funcionarios.restore', $desativado->id))
+            ->assertForbidden();
+
+        $this->assertSoftDeleted('funcionarios', ['id' => $desativado->id]);
+    }
 }

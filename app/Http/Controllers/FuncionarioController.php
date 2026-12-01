@@ -9,9 +9,7 @@ use App\Services\FuncionarioService;
 
 class FuncionarioController extends Controller
 {
-    public function __construct(private readonly FuncionarioService $funcionarioService)
-    {
-    }
+    public function __construct(private readonly FuncionarioService $funcionarioService) {}
 
     public function perfil()
     {
@@ -25,8 +23,9 @@ class FuncionarioController extends Controller
         $this->authorize('viewAny', Funcionario::class);
 
         $funcionarios = $this->funcionarioService->listar();
+        $funcionariosDesativados = $this->funcionarioService->listarDesativados();
 
-        return view('Administrador.gestaoFuncionarios', compact('funcionarios'));
+        return view('Administrador.gestaoFuncionarios', compact('funcionarios', 'funcionariosDesativados'));
     }
 
     public function store(StoreFuncionarioRequest $request)
@@ -74,5 +73,17 @@ class FuncionarioController extends Controller
 
         return redirect('/gestaoFuncionarios')
             ->with('sucesso', 'Funcionário desativado com sucesso!');
+    }
+
+    public function restore(int $id)
+    {
+        $funcionario = Funcionario::withTrashed()->findOrFail($id);
+
+        $this->authorize('restore', $funcionario);
+
+        $this->funcionarioService->reativar($funcionario);
+
+        return redirect()->route('admin')
+            ->with('sucesso', 'Funcionário reativado com sucesso!');
     }
 }

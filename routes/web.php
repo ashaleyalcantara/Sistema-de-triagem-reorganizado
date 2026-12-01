@@ -45,6 +45,7 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/gestaoFuncionarios', [FuncionarioController::class, 'index'])->name('admin');
         Route::post('/gestaoFuncionarios', [FuncionarioController::class, 'store'])->name('funcionarios.store');
         Route::delete('/funcionarios/{funcionario}', [FuncionarioController::class, 'destroy'])->name('funcionarios.destroy');
+        Route::put('/funcionarios/{id}/reativar', [FuncionarioController::class, 'restore'])->name('funcionarios.restore');
     });
 
     // Recepção de Pacientes

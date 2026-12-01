@@ -19,6 +19,16 @@ class FuncionarioService
     }
 
     /**
+     * @return Collection<int, Funcionario>
+     */
+    public function listarDesativados(): Collection
+    {
+        return Funcionario::onlyTrashed()
+            ->orderByDesc('deleted_at')
+            ->get();
+    }
+
+    /**
      * @param  array<string, mixed>  $dados
      */
     public function criar(array $dados): Funcionario
@@ -68,5 +78,10 @@ class FuncionarioService
     public function excluir(Funcionario $funcionario): void
     {
         $funcionario->delete();
+    }
+
+    public function reativar(Funcionario $funcionario): void
+    {
+        $funcionario->restore();
     }
 }
