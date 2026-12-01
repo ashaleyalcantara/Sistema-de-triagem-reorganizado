@@ -46,6 +46,11 @@ Route::middleware(['auth'])->group(function () {
         Route::post('/gestaoFuncionarios', [FuncionarioController::class, 'store'])->name('funcionarios.store');
         Route::delete('/funcionarios/{funcionario}', [FuncionarioController::class, 'destroy'])->name('funcionarios.destroy');
         Route::put('/funcionarios/{id}/reativar', [FuncionarioController::class, 'restore'])->name('funcionarios.restore');
+
+        // Solicitações de criação de conta
+        Route::get('/solicitacoes', [SolicitacaoContaController::class, 'index'])->name('solicitacoes.index');
+        Route::patch('/solicitacoes/{solicitacao}/aprovar', [SolicitacaoContaController::class, 'aprovar'])->name('solicitacoes.aprovar');
+        Route::patch('/solicitacoes/{solicitacao}/recusar', [SolicitacaoContaController::class, 'recusar'])->name('solicitacoes.recusar');
     });
 
     // Recepção de Pacientes

@@ -11,6 +11,10 @@ class SolicitacaoConta extends Model
 
     public const STATUS_PENDENTE = 'pendente';
 
+    public const STATUS_APROVADA = 'aprovada';
+
+    public const STATUS_RECUSADA = 'recusada';
+
     protected $table = 'solicitacoes_contas';
 
     protected $fillable = [
