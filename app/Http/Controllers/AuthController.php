@@ -35,11 +35,19 @@ class AuthController extends Controller
             'medico' => Perfil::Medico,
         };
 
-        $funcionario = Funcionario::where('email', $credentials['email'])->first();
+        $funcionario = Funcionario::withTrashed()
+            ->where('email', $credentials['email'])
+            ->first();
 
         if (! $funcionario || ! Hash::check($credentials['senha'], $funcionario->senha)) {
             return back()->withErrors([
                 'login_error' => 'Usuário ou senha inválidos.',
+            ])->withInput($request->only('email', 'perfil'));
+        }
+
+        if ($funcionario->trashed()) {
+            return back()->withErrors([
+                'login_error' => 'Usuário desativado.',
             ])->withInput($request->only('email', 'perfil'));
         }
 
