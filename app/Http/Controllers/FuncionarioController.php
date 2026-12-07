@@ -2,10 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\Perfil;
 use App\Http\Requests\StoreFuncionarioRequest;
 use App\Http\Requests\UpdateFuncionarioRequest;
 use App\Models\Funcionario;
 use App\Services\FuncionarioService;
+use Illuminate\Http\Request;
 
 class FuncionarioController extends Controller
 {
@@ -18,14 +20,24 @@ class FuncionarioController extends Controller
         return view('funcionarios.perfil', compact('funcionario'));
     }
 
-    public function index()
+    public function index(Request $request)
     {
         $this->authorize('viewAny', Funcionario::class);
 
-        $funcionarios = $this->funcionarioService->listar();
-        $funcionariosDesativados = $this->funcionarioService->listarDesativados();
+        $perfilSelecionado = $request->query('perfil');
+        $perfilSelecionado = is_string($perfilSelecionado) && in_array($perfilSelecionado, Perfil::values(), true)
+            ? $perfilSelecionado
+            : null;
 
-        return view('Administrador.gestaoFuncionarios', compact('funcionarios', 'funcionariosDesativados'));
+        $funcionarios = $this->funcionarioService->listar($perfilSelecionado);
+        $funcionariosDesativados = $this->funcionarioService->listarDesativados($perfilSelecionado);
+
+        return view('Administrador.gestaoFuncionarios', [
+            'funcionarios' => $funcionarios,
+            'funcionariosDesativados' => $funcionariosDesativados,
+            'perfis' => Perfil::cases(),
+            'perfilSelecionado' => $perfilSelecionado,
+        ]);
     }
 
     public function store(StoreFuncionarioRequest $request)
