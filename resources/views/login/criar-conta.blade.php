@@ -60,9 +60,15 @@
 
                 <div class="flex flex-col gap-1">
                     <label for="cargo" class="text-xs md:text-sm font-semibold text-gray-700">Cargo/Função</label>
-                    <input type="text" id="cargo" name="cargo" value="{{ old('cargo') }}" required
-                        placeholder="Ex.: Enfermeiro, Recepcionista, Médico"
-                        class="w-full border border-gray-200 rounded-xl px-3.5 py-2.5 md:py-3 text-sm outline-none focus:border-[#00b4d8] focus:ring-1 focus:ring-[#00b4d8] transition-all @error('cargo') border-red-400 @enderror">
+                    <select id="cargo" name="cargo" required
+                        class="w-full border border-gray-200 rounded-xl px-3.5 py-2.5 md:py-3 text-sm text-gray-700 outline-none focus:border-[#00b4d8] focus:ring-1 focus:ring-[#00b4d8] transition-all @error('cargo') border-red-400 @enderror">
+                        <option value="" disabled {{ old('cargo') ? '' : 'selected' }}>Selecione o cargo</option>
+                        @foreach ($perfis as $perfil)
+                            <option value="{{ $perfil->value }}" @selected(old('cargo') === $perfil->value)>
+                                {{ $perfil->label() }}
+                            </option>
+                        @endforeach
+                    </select>
                 </div>
             </div>
 
