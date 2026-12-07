@@ -13,7 +13,7 @@ O projeto segue a divisão entre backend e frontend dentro do Laravel:
 - **Backend**
   - `app/Http/Controllers`: controllers finos, responsáveis apenas por orquestrar a requisição e a resposta.
   - `app/Http/Requests`: validação de formulários.
-  - `app/Services`: regras de negócio da triagem, fila, pacientes e funcionários.
+  - `app/Services`: regras de negócio da triagem, fila, pacientes, funcionários, solicitações de conta e auditoria de chamadas.
   - `app/Policies` e `app/Http/Middleware`: autorização por perfil.
   - `app/Enums`: perfis, status de triagem e classificações de risco.
   - `routes/web.php`: rotas web agrupadas por perfil de acesso.
@@ -89,6 +89,8 @@ Execute as migrations:
 php artisan migrate
 ```
 
+> Sempre execute `php artisan migrate` depois de atualizar o código com `git pull`. O banco SQLite não é versionado no Git, então cada ambiente precisa aplicar as novas migrations. A tabela `registros_chamadas`, por exemplo, é criada pela migration `2026_12_07_183806_create_registro_chamadas_table`; sem ela, a página de Registro de Chamadas falha com `no such table: registros_chamadas`.
+
 Popule o banco com os dados de teste. O `DatabaseSeeder` chama o `HospitalSeeder`, que cria funcionários e pacientes de exemplo:
 
 ```bash
@@ -115,6 +117,20 @@ npm run build
 ```
 
 > `npm run dev` é opcional e serve apenas para desenvolvimento com recarregamento automático. Para o uso normal no Laragon, utilize `npm run build`.
+
+### Problemas comuns na configuração do PHP
+
+- **`php` não é reconhecido no terminal**: use o terminal do Laragon ou informe o caminho completo do executável, por exemplo `C:\laragon\bin\php\php-8.3.x-Win32-vs16-x64\php.exe`.
+- **`could not find driver` ao executar migrations**: o PHP em uso não tem o driver do SQLite habilitado. Confira com `php --ini` se um `php.ini` está sendo carregado e com `php -m` se `pdo_sqlite` e `sqlite3` aparecem na lista. No `php.ini`, garanta que `extension_dir` aponta para a pasta `ext` da versão correta do PHP e que as linhas abaixo estão descomentadas:
+
+  ```ini
+  extension=pdo_sqlite
+  extension=sqlite3
+  ```
+
+  Depois de alterar o `php.ini`, reinicie o Laragon e confirme com `php -i` que a linha `PDO drivers` inclui `sqlite`.
+- **`no such table: registros_chamadas` ao abrir a auditoria**: a migration da tabela ainda não foi aplicada. Execute `php artisan migrate`.
+- **`php artisan migrate` não encontra o banco**: confirme que `database/database.sqlite` existe e que o `.env` usa `DB_CONNECTION=sqlite`.
 
 ### Execução no Laragon
 
@@ -250,7 +266,7 @@ O `HospitalSeeder` cria os seguintes usuários. A senha é a mesma para todos: `
 
 ## Estrutura do Banco de Dados
 
-O sistema possui três tabelas principais relacionadas às funcionalidades de triagem: `funcionarios`, `pacientes` e `triagens`.
+O sistema possui quatro tabelas principais relacionadas às funcionalidades de triagem: `funcionarios`, `pacientes`, `triagens` e `registros_chamadas`.
 
 ### Funcionários
 
@@ -320,6 +336,23 @@ A classificação de urgência utiliza os seguintes valores:
 - `pouco_urgente`;
 - `nao_urgente`.
 
+### Registros de chamadas
+
+A tabela `registros_chamadas` armazena o histórico de auditoria das chamadas e mudanças de status dos pacientes. Os registros são criados automaticamente pelos services de paciente, triagem e atendimento médico.
+
+| Campo | Descrição |
+|---|---|
+| `id` | Identificador do registro. |
+| `triagem_id` | Triagem relacionada (opcional). |
+| `paciente_id` | Paciente relacionado (opcional). |
+| `funcionario_id` | Funcionário responsável pela ação (opcional). |
+| `acao` | Descrição da ação registrada. |
+| `status_anterior` | Status do paciente antes da ação. |
+| `status_novo` | Status do paciente após a ação. |
+| `created_at` | Data e hora do registro. |
+
+As chaves estrangeiras usam `nullOnDelete`: se a triagem, o paciente ou o funcionário for removido, o registro de auditoria é preservado. A página `/registros-chamadas` é restrita ao administrador e exibe o histórico com paginação.
+
 ---
 
 ## Especificação das Rotas da Aplicação
@@ -333,7 +366,12 @@ O projeto utiliza rotas web do Laravel, definidas principalmente no arquivo `rou
 | GET | `/` | `TriagemController` | Exibe o painel de chamadas. |
 | GET | `/login` | `AuthController` | Exibe a tela de login. |
 | POST | `/login` | `AuthController` | Realiza a autenticação do funcionário. |
-| POST | `/logout` | `AuthController` | Encerra a sessão do funcionário. |
+| GET | `/redefinir-senha` | `PasswordResetController` | Exibe o formulário de solicitação de redefinição de senha. |
+| POST | `/redefinir-senha` | `PasswordResetController` | Envia o link de redefinição de senha. |
+| GET | `/redefinir-senha/{token}` | `PasswordResetController` | Exibe o formulário para definir a nova senha. |
+| POST | `/redefinir-senha/salvar` | `PasswordResetController` | Salva a nova senha. |
+| GET | `/criar-conta` | `SolicitacaoContaController` | Exibe o formulário de solicitação de conta. |
+| POST | `/criar-conta` | `SolicitacaoContaController` | Registra a solicitação de conta. |
 
 ### Rotas protegidas
 
@@ -343,27 +381,29 @@ As demais rotas estão protegidas pelo middleware `auth`.
 
 | Método | Rota | Responsável | Descrição |
 |---|---|---|---|
-| GET | `/perfil` | `FuncionarioController` | Exibe o perfil do funcionário autenticado (rota nomeada `funcionarios.perfil`). |
-| GET | `/editar` | `FuncionarioController` | Direciona para a visualização do perfil (rota nomeada `funcionarios.editar`). |
-| GET | `/gestaoFuncionarios` | `FuncionarioController` | Exibe os funcionários cadastrados (rota nomeada `admin`). |
-| POST | `/gestaoFuncionarios` | `FuncionarioController` | Cadastra um novo funcionário. |
+| POST | `/logout` | `AuthController` | Encerra a sessão do funcionário. |
+| GET | `/perfil` | `FuncionarioController@perfil` | Exibe o perfil do funcionário autenticado. |
+| GET | `/funcionarios/{funcionario}/editar` | `FuncionarioController@edit` | Exibe o formulário de edição do funcionário. |
+| PUT | `/funcionarios/{funcionario}` | `FuncionarioController@update` | Atualiza os dados do funcionário. |
 
-Rotas de recurso de `funcionarios`:
+#### Gestão de funcionários (administrador)
 
 | Método | Rota | Responsável | Descrição |
 |---|---|---|---|
-| GET | `/funcionarios` | `FuncionarioController@index` | Lista os funcionários. |
-| POST | `/funcionarios` | `FuncionarioController@store` | Cadastra um funcionário. |
-| GET | `/funcionarios/{id}/edit` | `FuncionarioController@edit` | Exibe o formulário de edição do funcionário. |
-| PUT/PATCH | `/funcionarios/{id}` | `FuncionarioController@update` | Atualiza os dados do funcionário. |
-
-As rotas `create`, `show` e `destroy` de `funcionarios` não existem.
+| GET | `/gestaoFuncionarios` | `FuncionarioController@index` | Exibe os funcionários cadastrados e desativados, com filtro por cargo (rota nomeada `admin`). |
+| POST | `/gestaoFuncionarios` | `FuncionarioController@store` | Cadastra um novo funcionário. |
+| DELETE | `/funcionarios/{funcionario}` | `FuncionarioController@destroy` | Desativa um funcionário (soft delete). |
+| PUT | `/funcionarios/{id}/reativar` | `FuncionarioController@restore` | Reativa um funcionário desativado. |
+| GET | `/solicitacoes` | `SolicitacaoContaController@index` | Lista as solicitações de conta pendentes. |
+| PATCH | `/solicitacoes/{solicitacao}/aprovar` | `SolicitacaoContaController@aprovar` | Aprova a solicitação e cria a conta. |
+| PATCH | `/solicitacoes/{solicitacao}/recusar` | `SolicitacaoContaController@recusar` | Recusa a solicitação de conta. |
+| GET | `/registros-chamadas` | `RegistroChamadaController@index` | Exibe o histórico de chamadas e alterações de status para auditoria. |
 
 #### Pacientes e triagem
 
 | Método | Rota | Responsável | Descrição |
 |---|---|---|---|
-| GET | `/triagem` | `PacienteController` | Exibe informações relacionadas à fila de pacientes. |
+| GET | `/triagem` | `TriagemController@index` | Exibe a fila de pacientes para a triagem. |
 | POST | `/pacientes` | `PacienteController` | Cadastra um paciente. |
 | DELETE | `/triagem/{id}` | `PacienteController@destroy` | Remove um paciente da fila. |
 | POST | `/triagem/adicionar` | `PacienteController` | Adiciona um paciente cadastrado à fila. |
@@ -397,10 +437,12 @@ O sistema utiliza a arquitetura MVC do Laravel. Seus principais componentes est�
 Os principais controllers são:
 
 - **AuthController:** realiza a autenticação e o encerramento da sessão dos funcionários.
-- **FuncionarioController:** gerencia o perfil e o cadastro de funcionários.
+- **FuncionarioController:** gerencia o perfil, o cadastro, a desativação e a reativação de funcionários.
 - **PacienteController:** realiza o cadastro de pacientes e o gerenciamento da fila inicial.
 - **TriagemController:** gerencia o processo de triagem, incluindo a chamada e a classificação dos pacientes.
 - **MedicoController:** gerencia a fila e o atendimento médico.
+- **SolicitacaoContaController:** gerencia as solicitações de criação de conta.
+- **RegistroChamadaController:** exibe o histórico de auditoria das chamadas e mudanças de status.
 
 ### Models
 
@@ -409,6 +451,8 @@ Os principais modelos relacionados às funcionalidades do sistema são:
 - **Funcionario:** representa os funcionários e é utilizado no processo de autenticação.
 - **Paciente:** representa os pacientes cadastrados no sistema.
 - **Triagem:** representa os registros de triagem e o fluxo de atendimento dos pacientes.
+- **SolicitacaoConta:** representa os pedidos de criação de conta aguardando análise.
+- **RegistroChamada:** representa os eventos de auditoria de chamadas e alterações de status.
 
 ### Routes
 
