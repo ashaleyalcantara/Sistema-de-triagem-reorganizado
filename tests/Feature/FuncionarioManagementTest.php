@@ -161,6 +161,48 @@ class FuncionarioManagementTest extends TestCase
             ->assertSee('Reativar funcionário', false);
     }
 
+    public function test_administrador_filtra_funcionarios_por_cargo(): void
+    {
+        $administrador = $this->criarFuncionario(Perfil::Administrador->value);
+        $this->criarFuncionario(Perfil::Medico->value, ['nome' => 'Medico Filtrado']);
+        $this->criarFuncionario(Perfil::Enfermeiro->value, ['nome' => 'Enfermeiro Oculto']);
+
+        $this->actingAs($administrador)
+            ->get(route('admin', ['perfil' => Perfil::Medico->value]))
+            ->assertOk()
+            ->assertSee('Medico Filtrado')
+            ->assertDontSee('Enfermeiro Oculto')
+            ->assertSee('Limpar filtro');
+    }
+
+    public function test_filtro_de_cargo_tambem_considera_funcionarios_desativados(): void
+    {
+        $administrador = $this->criarFuncionario(Perfil::Administrador->value);
+        $desativado = $this->criarFuncionario(Perfil::Medico->value, ['nome' => 'Medico Desativado']);
+        $desativado->delete();
+        $this->criarFuncionario(Perfil::Recepcionista->value, ['nome' => 'Recepcionista Ativo']);
+
+        $this->actingAs($administrador)
+            ->get(route('admin', ['perfil' => Perfil::Medico->value]))
+            ->assertOk()
+            ->assertSee('Medico Desativado')
+            ->assertDontSee('Recepcionista Ativo');
+    }
+
+    public function test_filtro_com_cargo_invalido_exibe_todos_os_funcionarios(): void
+    {
+        $administrador = $this->criarFuncionario(Perfil::Administrador->value);
+        $this->criarFuncionario(Perfil::Medico->value, ['nome' => 'Medico Visivel']);
+        $this->criarFuncionario(Perfil::Enfermeiro->value, ['nome' => 'Enfermeiro Visivel']);
+
+        $this->actingAs($administrador)
+            ->get(route('admin', ['perfil' => 'Cargo Inexistente']))
+            ->assertOk()
+            ->assertSee('Medico Visivel')
+            ->assertSee('Enfermeiro Visivel')
+            ->assertDontSee('Limpar filtro');
+    }
+
     public function test_administrador_reativa_funcionario_desativado(): void
     {
         $administrador = $this->criarFuncionario(Perfil::Administrador->value);

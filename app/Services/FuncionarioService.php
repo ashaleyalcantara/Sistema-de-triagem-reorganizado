@@ -13,17 +13,20 @@ class FuncionarioService
     /**
      * @return Collection<int, Funcionario>
      */
-    public function listar(): Collection
+    public function listar(?string $perfil = null): Collection
     {
-        return Funcionario::all();
+        return Funcionario::query()
+            ->when($perfil, fn ($consulta) => $consulta->where('perfil', $perfil))
+            ->get();
     }
 
     /**
      * @return Collection<int, Funcionario>
      */
-    public function listarDesativados(): Collection
+    public function listarDesativados(?string $perfil = null): Collection
     {
         return Funcionario::onlyTrashed()
+            ->when($perfil, fn ($consulta) => $consulta->where('perfil', $perfil))
             ->orderByDesc('deleted_at')
             ->get();
     }

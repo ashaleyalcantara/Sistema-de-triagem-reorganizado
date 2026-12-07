@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Enums\Perfil;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -42,7 +43,7 @@ class StoreSolicitacaoContaRequest extends FormRequest
                 Rule::unique('funcionarios', 'email'),
                 Rule::unique('solicitacoes_contas', 'email'),
             ],
-            'cargo' => ['required', 'string', 'max:100'],
+            'cargo' => ['required', Rule::in(Perfil::values())],
         ];
     }
 
@@ -63,7 +64,7 @@ class StoreSolicitacaoContaRequest extends FormRequest
             'email.email' => 'Insira um e-mail válido.',
             'email.unique' => 'Este e-mail já está cadastrado no sistema.',
             'cargo.required' => 'O cargo/função é obrigatório.',
-            'cargo.max' => 'O cargo/função deve ter no máximo 100 caracteres.',
+            'cargo.in' => 'Selecione um cargo/função válido.',
         ];
     }
 }

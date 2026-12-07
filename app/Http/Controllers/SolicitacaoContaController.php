@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\Perfil;
 use App\Http\Requests\StoreSolicitacaoContaRequest;
 use App\Models\SolicitacaoConta;
 use App\Services\SolicitacaoContaService;
@@ -15,7 +16,9 @@ class SolicitacaoContaController extends Controller
 
     public function create(): View
     {
-        return view('login.criar-conta');
+        return view('login.criar-conta', [
+            'perfis' => Perfil::cases(),
+        ]);
     }
 
     public function store(StoreSolicitacaoContaRequest $request): RedirectResponse

@@ -28,7 +28,12 @@ class SolicitacaoContaTest extends TestCase
             ->assertSee('CPF')
             ->assertSee('Telefone')
             ->assertSee('E-mail de contato')
-            ->assertSee('Cargo/Função');
+            ->assertSee('Cargo/Função')
+            ->assertSee('<select id="cargo" name="cargo"', false);
+
+        foreach (Perfil::values() as $perfil) {
+            $this->get(route('contas.create'))->assertSee($perfil);
+        }
     }
 
     public function test_solicitacao_de_conta_e_salva_no_banco(): void
@@ -38,7 +43,7 @@ class SolicitacaoContaTest extends TestCase
             'cpf' => '123.456.789-01',
             'telefone' => '(11) 98888-7777',
             'email' => 'Maria.Silva@Tria.com',
-            'cargo' => 'Enfermeira',
+            'cargo' => Perfil::Enfermeiro->value,
         ]);
 
         $response->assertRedirect(route('login'));
@@ -49,7 +54,7 @@ class SolicitacaoContaTest extends TestCase
             'cpf' => '12345678901',
             'telefone' => '11988887777',
             'email' => 'maria.silva@tria.com',
-            'cargo' => 'Enfermeira',
+            'cargo' => Perfil::Enfermeiro->value,
             'status' => SolicitacaoConta::STATUS_PENDENTE,
         ]);
     }
@@ -76,6 +81,22 @@ class SolicitacaoContaTest extends TestCase
             ])
             ->assertRedirect(route('contas.create'))
             ->assertSessionHasErrors(['cpf', 'email']);
+
+        $this->assertDatabaseCount('solicitacoes_contas', 0);
+    }
+
+    public function test_nao_permite_cargo_fora_dos_permitidos(): void
+    {
+        $this->from(route('contas.create'))
+            ->post(route('contas.store'), [
+                'nome_completo' => 'Pessoa Teste',
+                'cpf' => '123.456.789-01',
+                'telefone' => '(11) 98888-7777',
+                'email' => 'pessoa@tria.com',
+                'cargo' => 'Cargo Inventado',
+            ])
+            ->assertRedirect(route('contas.create'))
+            ->assertSessionHasErrors('cargo');
 
         $this->assertDatabaseCount('solicitacoes_contas', 0);
     }
