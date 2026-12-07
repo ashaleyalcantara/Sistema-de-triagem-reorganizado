@@ -3,8 +3,10 @@
 namespace App\Services;
 
 use App\Enums\StatusTriagem;
+use App\Models\RegistroChamada;
 use App\Models\Triagem;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 
 class TriagemService
 {
@@ -51,7 +53,7 @@ class TriagemService
     }
 
     /**
-     * @param  Collection<int, Triagem>  $fila
+     * @param Collection<int, Triagem> $fila
      */
     public function pacienteSelecionado(Collection $fila): ?Triagem
     {
@@ -70,16 +72,30 @@ class TriagemService
             'Este paciente não está aguardando na fila de triagem.'
         );
 
-        $triagem->update([
-            'status' => StatusTriagem::EmTriagem->value,
-            'updated_at' => now(),
-        ]);
+        return DB::transaction(function () use ($triagem) {
+            $statusAnterior = $triagem->status;
+            $statusNovo = StatusTriagem::EmTriagem->value;
 
-        return $triagem;
+            $triagem->update([
+                'status' => $statusNovo,
+                'updated_at' => now(),
+            ]);
+
+            RegistroChamada::create([
+                'triagem_id' => $triagem->id,
+                'paciente_id' => $triagem->paciente_id,
+                'funcionario_id' => auth()->id(),
+                'acao' => 'Chamada para triagem',
+                'status_anterior' => $statusAnterior,
+                'status_novo' => $statusNovo,
+            ]);
+
+            return $triagem;
+        });
     }
 
     /**
-     * @param  array<string, mixed>  $dados
+     * @param array<string, mixed> $dados
      */
     public function salvarTriagem(array $dados): ?Triagem
     {
@@ -91,17 +107,31 @@ class TriagemService
             return null;
         }
 
-        $triagem->update([
-            'sintomas' => $dados['sintomas'],
-            'pressao' => $dados['pressao'],
-            'frequencia_cardiaca' => $dados['frequencia_cardiaca'],
-            'temperatura' => $dados['temperatura'],
-            'classificacao' => $dados['classificacao'],
-            'status' => StatusTriagem::AguardandoMedico->value,
-            'updated_at' => now(),
-        ]);
+        return DB::transaction(function () use ($triagem, $dados) {
+            $statusAnterior = $triagem->status;
+            $statusNovo = StatusTriagem::AguardandoMedico->value;
 
-        return $triagem;
+            $triagem->update([
+                'sintomas' => $dados['sintomas'],
+                'pressao' => $dados['pressao'],
+                'frequencia_cardiaca' => $dados['frequencia_cardiaca'],
+                'temperatura' => $dados['temperatura'],
+                'classificacao' => $dados['classificacao'],
+                'status' => $statusNovo,
+                'updated_at' => now(),
+            ]);
+
+            RegistroChamada::create([
+                'triagem_id' => $triagem->id,
+                'paciente_id' => $triagem->paciente_id,
+                'funcionario_id' => auth()->id(),
+                'acao' => 'Conclusão da triagem',
+                'status_anterior' => $statusAnterior,
+                'status_novo' => $statusNovo,
+            ]);
+
+            return $triagem;
+        });
     }
 
     public function chamadaAtualPainel(): ?Triagem

@@ -1,3 +1,4 @@
+
 @extends('layouts.app')
 
 @section('title', 'Gestão de Funcionários - Tria')
@@ -6,7 +7,14 @@
 @section('body-attributes', 'x-data="{ mostrarFormulario: ' . ($errors->any() ? 'true' : 'false') . ' }"')
 
 @section('content')
-    <h2 class="text-2xl font-bold text-[#1A2E35] mb-6">Gestão de Funcionários</h2>
+    <div class="flex flex-wrap justify-between items-center gap-4 mb-6">
+        <h2 class="text-2xl font-bold text-[#1A2E35]">Gestão de Funcionários</h2>
+
+        <a href="{{ route('registros-chamadas.index') }}"
+            class="bg-[#00C1DE] text-white px-6 py-3 rounded-full font-bold text-sm hover:bg-[#00A9C4] transition shadow-sm">
+            Registros de Chamadas
+        </a>
+    </div>
 
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
         <div class="bg-white rounded-3xl p-8 shadow-sm min-h-[500px]">

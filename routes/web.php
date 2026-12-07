@@ -5,6 +5,7 @@ use App\Http\Controllers\FuncionarioController;
 use App\Http\Controllers\MedicoController;
 use App\Http\Controllers\PacienteController;
 use App\Http\Controllers\PasswordResetController;
+use App\Http\Controllers\RegistroChamadaController;
 use App\Http\Controllers\SolicitacaoContaController;
 use App\Http\Controllers\TriagemController;
 use Illuminate\Support\Facades\Route;
@@ -51,6 +52,10 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/solicitacoes', [SolicitacaoContaController::class, 'index'])->name('solicitacoes.index');
         Route::patch('/solicitacoes/{solicitacao}/aprovar', [SolicitacaoContaController::class, 'aprovar'])->name('solicitacoes.aprovar');
         Route::patch('/solicitacoes/{solicitacao}/recusar', [SolicitacaoContaController::class, 'recusar'])->name('solicitacoes.recusar');
+
+        // Auditoria - Registro de Chamadas
+        Route::get('/registros-chamadas', [RegistroChamadaController::class, 'index'])
+            ->name('registros-chamadas.index');
     });
 
     // Recepção de Pacientes

@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Enums\StatusTriagem;
 use App\Models\Paciente;
+use App\Models\RegistroChamada;
 use App\Models\Triagem;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -53,25 +54,49 @@ class PacienteService
             return false;
         }
 
-        Triagem::create([
-            'paciente_id' => $pacienteId,
-            'status' => StatusTriagem::Aguardando->value,
-        ]);
+        DB::transaction(function () use ($pacienteId) {
+            $statusNovo = StatusTriagem::Aguardando->value;
+
+            $triagem = Triagem::create([
+                'paciente_id' => $pacienteId,
+                'status' => $statusNovo,
+            ]);
+
+            RegistroChamada::create([
+                'triagem_id' => $triagem->id,
+                'paciente_id' => $pacienteId,
+                'funcionario_id' => auth()->id(),
+                'acao' => 'Adição de paciente à fila',
+                'status_anterior' => null,
+                'status_novo' => $statusNovo,
+            ]);
+        });
 
         return true;
     }
 
     /**
-     * @param  array<string, mixed>  $dados
+     * @param array<string, mixed> $dados
      */
     public function cadastrar(array $dados): Paciente
     {
         return DB::transaction(function () use ($dados) {
             $paciente = Paciente::create($dados);
 
-            Triagem::create([
+            $statusNovo = StatusTriagem::Aguardando->value;
+
+            $triagem = Triagem::create([
                 'paciente_id' => $paciente->id,
-                'status' => StatusTriagem::Aguardando->value,
+                'status' => $statusNovo,
+            ]);
+
+            RegistroChamada::create([
+                'triagem_id' => $triagem->id,
+                'paciente_id' => $paciente->id,
+                'funcionario_id' => auth()->id(),
+                'acao' => 'Cadastro de paciente na fila',
+                'status_anterior' => null,
+                'status_novo' => $statusNovo,
             ]);
 
             return $paciente;
@@ -80,9 +105,23 @@ class PacienteService
 
     public function removerDaFila(Triagem $triagem): void
     {
-        $triagem->update([
-            'status' => StatusTriagem::Removido->value,
-            'updated_at' => now(),
-        ]);
+        DB::transaction(function () use ($triagem) {
+            $statusAnterior = $triagem->status;
+            $statusNovo = StatusTriagem::Removido->value;
+
+            $triagem->update([
+                'status' => $statusNovo,
+                'updated_at' => now(),
+            ]);
+
+            RegistroChamada::create([
+                'triagem_id' => $triagem->id,
+                'paciente_id' => $triagem->paciente_id,
+                'funcionario_id' => auth()->id(),
+                'acao' => 'Remoção de paciente da fila',
+                'status_anterior' => $statusAnterior,
+                'status_novo' => $statusNovo,
+            ]);
+        });
     }
 }

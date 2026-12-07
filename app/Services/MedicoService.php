@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Enums\StatusTriagem;
+use App\Models\RegistroChamada;
 use App\Models\Triagem;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -37,7 +38,7 @@ class MedicoService
     }
 
     /**
-     * @param  Collection<int, Triagem>  $fila
+     * @param Collection<int, Triagem> $fila
      */
     public function pacienteSelecionado(Collection $fila): ?Triagem
     {
@@ -52,12 +53,51 @@ class MedicoService
     public function chamar(Triagem $triagem): Triagem
     {
         return DB::transaction(function () use ($triagem) {
-            Triagem::where('status', StatusTriagem::EmConsulta->value)
-                ->update(['status' => StatusTriagem::Concluido->value]);
+            $triagem->refresh();
+
+            // Encerra e registra as consultas anteriores.
+            $consultasEmAndamento = Triagem::where(
+                'status',
+                StatusTriagem::EmConsulta->value
+            )
+                ->where('id', '!=', $triagem->id)
+                ->get();
+
+            foreach ($consultasEmAndamento as $consultaAnterior) {
+                $statusAnterior = $consultaAnterior->status;
+                $statusNovo = StatusTriagem::Concluido->value;
+
+                $consultaAnterior->update([
+                    'status' => $statusNovo,
+                    'updated_at' => now(),
+                ]);
+
+                RegistroChamada::create([
+                    'triagem_id' => $consultaAnterior->id,
+                    'paciente_id' => $consultaAnterior->paciente_id,
+                    'funcionario_id' => auth()->id(),
+                    'acao' => 'Encerramento automático da consulta',
+                    'status_anterior' => $statusAnterior,
+                    'status_novo' => $statusNovo,
+                ]);
+            }
+
+            // Registra a chamada do novo paciente.
+            $statusAnterior = $triagem->status;
+            $statusNovo = StatusTriagem::EmConsulta->value;
 
             $triagem->update([
-                'status' => StatusTriagem::EmConsulta->value,
+                'status' => $statusNovo,
                 'updated_at' => now(),
+            ]);
+
+            RegistroChamada::create([
+                'triagem_id' => $triagem->id,
+                'paciente_id' => $triagem->paciente_id,
+                'funcionario_id' => auth()->id(),
+                'acao' => 'Chamada para consulta médica',
+                'status_anterior' => $statusAnterior,
+                'status_novo' => $statusNovo,
             ]);
 
             return $triagem;
@@ -66,11 +106,27 @@ class MedicoService
 
     public function finalizar(Triagem $triagem): Triagem
     {
-        $triagem->update([
-            'status' => StatusTriagem::Concluido->value,
-            'updated_at' => now(),
-        ]);
+        return DB::transaction(function () use ($triagem) {
+            $triagem->refresh();
 
-        return $triagem;
+            $statusAnterior = $triagem->status;
+            $statusNovo = StatusTriagem::Concluido->value;
+
+            $triagem->update([
+                'status' => $statusNovo,
+                'updated_at' => now(),
+            ]);
+
+            RegistroChamada::create([
+                'triagem_id' => $triagem->id,
+                'paciente_id' => $triagem->paciente_id,
+                'funcionario_id' => auth()->id(),
+                'acao' => 'Finalização da consulta médica',
+                'status_anterior' => $statusAnterior,
+                'status_novo' => $statusNovo,
+            ]);
+
+            return $triagem;
+        });
     }
 }
