@@ -80,6 +80,22 @@ class AuthenticationTest extends TestCase
         $this->assertGuest();
     }
 
+    public function test_login_de_funcionario_desativado_nao_autentica(): void
+    {
+        $funcionario = $this->criarFuncionario();
+        $funcionario->delete();
+
+        $response = $this->from('/login')->post('/login', [
+            'email' => $funcionario->email,
+            'senha' => 'senha123',
+            'perfil' => 'enfermeiro',
+        ]);
+
+        $response->assertRedirect('/login');
+        $response->assertSessionHasErrors(['login_error' => 'Usuário desativado.']);
+        $this->assertGuest();
+    }
+
     public function test_logout_encerra_a_sessao(): void
     {
         $funcionario = $this->criarFuncionario();
