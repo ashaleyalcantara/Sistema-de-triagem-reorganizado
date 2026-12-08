@@ -17,7 +17,7 @@
                 </p>
             </div>
 
-            <a href="{{ route('funcionarios.index') }}"
+            <a href="{{ route('admin') }}"
                 class="bg-[#00C1DE] text-white px-6 py-3 rounded-full font-bold text-sm hover:bg-[#00A9C4] transition shadow-sm">
                 Voltar
             </a>
