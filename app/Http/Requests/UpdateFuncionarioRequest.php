@@ -31,7 +31,10 @@ class UpdateFuncionarioRequest extends FormRequest
             'remover_foto' => ['nullable', 'boolean'],
         ];
 
-        if (auth()->user()->isAdministrador()) {
+        $usuario = auth()->user();
+        $editandoProprioPerfil = $funcionario instanceof Funcionario && $usuario->is($funcionario);
+
+        if ($usuario->isAdministrador() && ! $editandoProprioPerfil) {
             $rules['perfil'] = [
                 'required',
                 Rule::in([

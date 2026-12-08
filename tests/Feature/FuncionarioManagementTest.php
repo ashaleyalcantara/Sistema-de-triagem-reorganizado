@@ -80,6 +80,32 @@ class FuncionarioManagementTest extends TestCase
         $this->assertSame('11977776666', $enfermeiro->contato);
     }
 
+    public function test_administrador_edita_o_proprio_perfil_sem_alterar_o_cargo(): void
+    {
+        $administrador = $this->criarFuncionario(Perfil::Administrador->value);
+
+        $this->actingAs($administrador)
+            ->get(route('funcionarios.edit', $administrador))
+            ->assertOk()
+            ->assertViewIs('funcionarios.editar')
+            ->assertSee('Administrador');
+
+        $response = $this->actingAs($administrador)->put(route('funcionarios.update', $administrador), [
+            'nome' => 'Administrador Atualizado',
+            'cpf' => $administrador->cpf,
+            'email' => $administrador->email,
+            'telefone' => '11977776666',
+            'perfil' => Perfil::Recepcionista->value,
+        ]);
+
+        $response->assertRedirect(route('funcionarios.perfil'));
+
+        $administrador = $administrador->fresh();
+        $this->assertSame('Administrador Atualizado', $administrador->nome);
+        $this->assertSame('11977776666', $administrador->contato);
+        $this->assertSame(Perfil::Administrador->value, $administrador->perfil);
+    }
+
     public function test_funcionario_nao_edita_outro_funcionario(): void
     {
         $enfermeiro = $this->criarFuncionario(Perfil::Enfermeiro->value);

@@ -53,7 +53,9 @@ class FuncionarioController extends Controller
     {
         $this->authorize('edit', $funcionario);
 
-        if (auth()->user()->isAdministrador()) {
+        $editandoProprioPerfil = auth()->user()->is($funcionario);
+
+        if (auth()->user()->isAdministrador() && ! $editandoProprioPerfil) {
             return view('Administrador.editarFuncionario', compact('funcionario'));
         }
 
@@ -64,11 +66,12 @@ class FuncionarioController extends Controller
     {
         $this->authorize('update', $funcionario);
 
+        $editandoProprioPerfil = auth()->user()->is($funcionario);
         $administrador = auth()->user()->isAdministrador();
 
         $this->funcionarioService->atualizar($funcionario, $request->validated());
 
-        if ($administrador) {
+        if ($administrador && ! $editandoProprioPerfil) {
             return redirect()->route('admin')
                 ->with('sucesso', 'Funcionário atualizado com sucesso!');
         }
