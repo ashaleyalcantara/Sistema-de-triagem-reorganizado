@@ -19,7 +19,6 @@
     <form action="{{ route('admin') }}" method="GET"
         class="bg-white rounded-2xl p-4 md:p-5 shadow-sm mb-6 flex flex-col sm:flex-row sm:items-end gap-3">
         <div class="flex flex-col gap-1 w-full sm:max-w-xs">
-            <label for="filtro-perfil" class="text-xs md:text-sm font-semibold text-[#1A2E35]">Filtrar por cargo</label>
             <select id="filtro-perfil" name="perfil" onchange="this.form.submit()"
                 class="w-full px-4 py-2.5 bg-[#B9EBF2]/40 border border-transparent rounded-xl focus:outline-none text-sm text-[#09738A] font-semibold cursor-pointer">
                 <option value="">Todos os cargos</option>
@@ -32,14 +31,14 @@
         </div>
 
         <button type="submit"
-            class="inline-flex items-center justify-center gap-2 bg-[#00C1DE] hover:bg-[#00A9C4] text-white text-sm font-semibold px-5 py-2.5 rounded-full transition-colors">
+            class="inline-flex items-center justify-center gap-2 bg-[#00C1DE] hover:bg-[#00A9C4] text-white text-sm font-semibold px-5 py-1 rounded-full transition-colors">
             <i class="fa-solid fa-filter text-xs"></i> Filtrar
         </button>
 
         @if ($perfilSelecionado)
             <a href="{{ route('admin') }}"
-                class="text-sm font-semibold text-[#09738A] hover:text-[#00A9C4] transition-colors sm:pb-2.5">
-                Limpar filtro
+                class="inline-flex items-center justify-center gap-2 bg-[#00C1DE] hover:bg-[#00A9C4] text-white text-sm font-semibold px-5 py-1 rounded-full transition-colors">
+                <i class="fa-solid fa-filter-circle-xmark text-xs"></i> Limpar
             </a>
         @endif
     </form>
